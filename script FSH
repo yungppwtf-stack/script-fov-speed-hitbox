@@ -1,0 +1,98 @@
+local player = game.Players.LocalPlayer
+local cam = workspace.CurrentCamera
+local UserInputService = game:GetService("UserInputService")
+
+-- ตั้งค่า FOV
+local NORMAL_FOV = 120   -- มุมกล้องปกติ
+
+cam.FieldOfView = NORMAL_FOV
+
+local zooming = false
+
+-- ตรวจจับปุ่ม Shift
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if gameProcessed then return end
+    if input.KeyCode == Enum.KeyCode.LeftShift or input.KeyCode == Enum.KeyCode.RightShift then
+        zooming = true
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.KeyCode == Enum.KeyCode.LeftShift or input.KeyCode == Enum.KeyCode.RightShift then
+        zooming = false
+    end
+end)
+
+-- ปรับ FOV ทุก frame
+game:GetService("RunService").RenderStepped:Connect(function()
+    if zooming then
+        cam.FieldOfView = cam.FieldOfView - (cam.FieldOfView - ZOOM_FOV) * ZOOM_SPEED
+    else
+        cam.FieldOfView = cam.FieldOfView - (cam.FieldOfView - NORMAL_FOV) * ZOOM_SPEED
+    end
+end)
+
+
+
+_G.Size = 10
+_G.Disabled = true
+
+game:GetService('RunService').RenderStepped:connect(function()
+  if _G.Disabled then
+    for i,v in next, game:GetService('Players'):GetPlayers() do
+      if v.Name ~= game:GetService('Players').LocalPlayer.Name then
+        pcall(function()
+          v.Character.HumanoidRootPart.Size = Vector3.new(_G.Size,_G.Size,_G.Size)
+          v.Character.HumanoidRootPart.Transparency = 0.7
+          v.Character.HumanoidRootPart.BrickColor = BrickColor.new("Bright blue")
+          v.Character.HumanoidRootPart.Material = "Neon"
+          v.Character.HumanoidRootPart.CanCollide = false
+        end)
+      end
+    end
+  end
+end)
+local player = game.Players.LocalPlayer
+
+-- ตั้งค่า Zoom
+player.CameraMinZoomDistance = 0.5    -- ซูมเข้าใกล้สุด
+player.CameraMaxZoomDistance = 50     -- ซูมออกไกลสุด 50
+
+-- ป้องกันเกมหรือ script อื่นปรับค่า
+game:GetService("RunService").RenderStepped:Connect(function()
+    if player.CameraMinZoomDistance ~= 0.5 then
+        player.CameraMinZoomDistance = 0.5
+    end
+    if player.CameraMaxZoomDistance ~= 50 then
+        player.CameraMaxZoomDistance = 50
+    end
+end)
+
+local player = game.Players.LocalPlayer
+local runService = game:GetService("RunService")
+
+-- ค่าความเร็วที่ต้องการ
+local TARGET_SPEED = 22
+
+-- ฟังก์ชันตั้งค่า WalkSpeed
+local function setSpeed()
+    if player.Character and player.Character:FindFirstChild("Humanoid") then
+        local humanoid = player.Character.Humanoid
+        if humanoid.WalkSpeed ~= TARGET_SPEED then
+            humanoid.WalkSpeed = TARGET_SPEED
+        end
+    end
+end
+
+-- ตั้งค่าเมื่อ character spawn
+player.CharacterAdded:Connect(function(char)
+    char:WaitForChild("Humanoid").WalkSpeed = TARGET_SPEED
+end)
+
+-- ล็อกค่า WalkSpeed ตลอดเวลา
+runService.RenderStepped:Connect(setSpeed)
+
+-- ตั้งค่าทันทีถ้ามี character อยู่แล้ว
+if player.Character then
+    setSpeed()
+end
